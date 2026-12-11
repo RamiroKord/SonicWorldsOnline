@@ -17,9 +17,18 @@ const MESSAGES: Record<string, string> = {
   'auth/unauthorized-domain': 'This domain is not authorized for sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.',
   'auth/operation-not-allowed': 'This sign-in method is not enabled in the Firebase project.',
   'auth/user-disabled': 'This account has been disabled.',
+  'auth/configuration-not-found':
+    'Authentication is not set up for this Firebase project. In Firebase Console open Authentication, click "Get started" and enable the sign-in methods.',
+  'auth/admin-restricted-operation': 'Creating accounts is disabled for this Firebase project.',
+  'auth/requests-from-referer-are-blocked': 'This site is not allowed to use the Firebase API key. Check the key\'s website restrictions in Google Cloud Console.',
 };
 
 export function authMessage(e: unknown): string {
   const code = typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '';
-  return MESSAGES[code] ?? 'Something went wrong. Please try again.';
+  if (MESSAGES[code]) return MESSAGES[code];
+  if (code.startsWith('auth/api-key-not-valid')) return 'The Firebase API key is invalid. Check VITE_FIREBASE_API_KEY.';
+  if (code.startsWith('auth/requests-from-referer')) return MESSAGES['auth/requests-from-referer-are-blocked'];
+  // Keep the code visible so unexpected failures can be diagnosed.
+  console.error('Auth error', e);
+  return `Something went wrong (${code || 'unknown error'}). Please try again.`;
 }

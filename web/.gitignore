@@ -3,3 +3,6 @@ dist
 .env.local
 .env.*.local
 .vercel
+
+# Local-only art (player skins etc.); never committed or deployed from git
+public/skins/

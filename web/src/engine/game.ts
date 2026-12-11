@@ -7,6 +7,7 @@ import { InputSource } from './input';
 import { buildTestLevel, type Level } from './level';
 import { Player, State } from './player';
 import { Renderer, VIEW_H, VIEW_W } from './renderer';
+import { loadSkin } from './sprites';
 
 const STEP = 1 / 60;
 const MAX_STEPS_PER_FRAME = 5;
@@ -60,6 +61,7 @@ export class Game {
     this.player.respawn();
     this.camera.snapTo(this.player);
     this.renderer = new Renderer(canvas, this.level.terrain);
+    void loadSkin().then((skin) => (this.renderer.skin = skin));
     window.addEventListener('keydown', this.onKey);
     document.addEventListener('visibilitychange', this.onVisibility);
   }

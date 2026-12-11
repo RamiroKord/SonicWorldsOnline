@@ -92,3 +92,31 @@ web/
       states/          player states, one file per GDScript state
   test/                Vitest: sensors, movement, and a bot run through the test level
 ```
+
+## Player skins (local art)
+
+The player is drawn with placeholder art unless a skin is installed. A skin is
+a sprite sheet plus `manifest.json` in `public/skins/player/`. That folder is
+git-ignored, so the files stay on your machine and Vercel (which builds from
+git) never ships them. Note that `npm run build` *does* copy them into `dist/`.
+
+```json
+{
+  "image": "sheet.png",
+  "animations": {
+    "idle": { "frames": [{ "x": 0, "y": 0, "w": 32, "h": 40 }] },
+    "walk": { "fps": 12, "speedScaled": true, "frames": [
+      { "x": 0, "y": 40, "w": 32, "h": 40 },
+      { "x": 32, "y": 40, "w": 32, "h": 40 }
+    ] }
+  }
+}
+```
+
+- Poses: `idle walk run dash skid push crouch lookUp roll spinDash air`. Any pose
+  left out uses the placeholder drawing.
+- Frame `ox`/`oy`: the pixel in the frame that sits on the player's position
+  (default: frame centre). The hitbox is 18×38 standing, 14×28 rolling (F3 shows it).
+- Animation options: `fps` (default 10), `speedScaled` (faster with ground
+  speed), `loop` (default true), `rotate` (follow the slope; default for walk/run/dash).
+- Sprites should face right; they are mirrored when the player faces left.

@@ -41,8 +41,14 @@ export class FirebaseAuthService implements AuthService {
 
   async signUp(name: string, email: string, password: string): Promise<void> {
     const cred = await createUserWithEmailAndPassword(this.auth, email, password);
-    if (name) await updateProfile(cred.user, { displayName: name });
-    await sendEmailVerification(cred.user);
+    // The account exists from here on; follow-up failures must not report sign-up as failed.
+    // The play screen offers "Resend email" if verification did not go out.
+    try {
+      if (name) await updateProfile(cred.user, { displayName: name });
+      await sendEmailVerification(cred.user);
+    } catch (e) {
+      console.warn('Post sign-up step failed', e);
+    }
   }
 
   async signInWithGoogle(): Promise<void> {

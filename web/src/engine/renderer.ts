@@ -6,6 +6,7 @@ import { DEG } from './math';
 import type { Camera } from './camera';
 import type { Player } from './player';
 import { HITBOX } from './playerDefs';
+import { frameIndex, type Skin } from './sprites';
 import { Solid, type Terrain } from './terrain';
 
 export const VIEW_W = 320;
@@ -30,7 +31,11 @@ export class Renderer {
   readonly ctx: CanvasRenderingContext2D;
   private chunks = new Map<string, HTMLCanvasElement>();
   private animTime = 0;
+  private poseTime = 0;
+  private lastPose = '';
   showDebug = false;
+  /** Optional player sprite skin; null draws the placeholder character. */
+  skin: Skin | null = null;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -52,8 +57,15 @@ export class Renderer {
     this.drawBackground(left, top);
     this.drawTerrain(left, top);
 
-    this.animTime += delta * (player.ground ? Math.max(1, Math.abs(player.groundSpeed) / 60) : 4);
-    this.drawPlayer(player, left, top);
+    const speedFactor = player.ground ? Math.max(1, Math.abs(player.groundSpeed) / 60) : 4;
+    this.animTime += delta * speedFactor;
+    if (player.pose !== this.lastPose) {
+      this.lastPose = player.pose;
+      this.poseTime = 0;
+    }
+    const anim = this.skin?.animations[player.pose];
+    this.poseTime += delta * (anim?.speedScaled ? Math.max(1, Math.abs(player.groundSpeed) / 360) : 1);
+    if (!this.drawSkinnedPlayer(player, left, top)) this.drawPlayer(player, left, top);
 
     if (this.showDebug) this.drawDebug(player, left, top);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -145,6 +157,26 @@ export class Renderer {
     ctx.putImageData(img, 0, 0);
     this.chunks.set(key, canvas);
     return canvas;
+  }
+
+  // ---- player (sprite skin) ----
+
+  /** Draws the player from the skin; false if there is no skin frame for this pose. */
+  private drawSkinnedPlayer(p: Player, left: number, top: number): boolean {
+    const anim = this.skin?.animations[p.pose];
+    if (!this.skin || !anim) return false;
+    const f = anim.frames[frameIndex(anim, this.poseTime)];
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(Math.round(p.x) - left, Math.round(p.y) - top);
+    const rotate = anim.rotate ?? (p.pose === 'walk' || p.pose === 'run' || p.pose === 'dash');
+    if (rotate) ctx.rotate((p.spriteRotation - 90) * DEG);
+    ctx.scale(p.direction, 1);
+    const ox = f.ox ?? f.w / 2;
+    const oy = f.oy ?? f.h / 2;
+    ctx.drawImage(this.skin.image, f.x, f.y, f.w, f.h, -Math.round(ox), -Math.round(oy), f.w, f.h);
+    ctx.restore();
+    return true;
   }
 
   // ---- player (placeholder character) ----
