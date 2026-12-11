@@ -1,0 +1,94 @@
+# Worlds Online (web)
+
+A browser port of the Sonic Worlds Next engine, with Firebase Authentication,
+deployed on Vercel. The Godot project in the repository root stays as the
+reference implementation while features are ported.
+
+## Status
+
+**Ported (barebones engine)**
+
+| Godot source | Web port |
+| --- | --- |
+| `Scripts/Objects/PhysicsObject.gd` | `src/engine/physics.ts`: sensors, ground/wall/ceiling modes, sub-stepped movement, landing, ceiling attach |
+| `Scripts/Player/Player.gd` (core) | `src/engine/player.ts`: constants, input encoding, `set_state`, `action_move`, `action_jump`, `land_floor`, bounds and death |
+| `States/Normal.gd`, `Air.gd`, `Roll.gd`, `SpinDash.gd` | `src/engine/states/*`: same names and same math |
+| TileMap collision polygons | `src/engine/terrain.ts`: a pixel solidity grid with cardinal sensor scans; surface angles are measured from the terrain itself |
+| Camera code in `Player.gd` | `src/engine/camera.ts` |
+
+Units follow the GDScript (speeds in px/s, i.e. per-frame values × 60, and
+Godot's angle convention), so the remaining states can be ported line by line.
+The simulation runs at a fixed 60 Hz, like the original.
+
+**Not ported yet:** collision layers (needed for loops), Tails/Knuckles/Amy
+abilities, shields, water, super forms, partner AI, objects (rings, monitors,
+springs, enemies), gimmicks, audio, HUD, level loading from Godot scenes, and
+sprites. The character and terrain art is a procedural placeholder, so no
+Godot-project assets ship with the site.
+
+## Local development
+
+```bash
+cd web
+npm install
+cp .env.example .env.local   # fill in your Firebase web app config
+npm run dev
+```
+
+To work on the engine without a Firebase project, put `VITE_AUTH_DISABLED=true`
+in `.env.local`. That skips the login screen locally. Production builds refuse
+to start with it set.
+
+```bash
+npm test          # physics + level traversal tests (Vitest)
+npm run build     # typecheck + production build into dist/
+```
+
+Controls: arrows/WASD to move, Z/X/C/Space to jump, down while running to
+roll, hold down and tap jump then release down to spin dash, Enter/Esc to
+pause, F3 for the debug overlay (hitbox and stats). Standard gamepads work.
+
+## Firebase setup
+
+1. Create a project at <https://console.firebase.google.com>.
+2. **Build → Authentication → Get started.** Under *Sign-in method*, enable
+   **Email/Password** and **Google**.
+3. **Project settings → General → Your apps → Add app → Web.** Copy the config
+   values into `.env.local`:
+   - `VITE_FIREBASE_API_KEY` ← `apiKey`
+   - `VITE_FIREBASE_AUTH_DOMAIN` ← `authDomain`
+   - `VITE_FIREBASE_PROJECT_ID` ← `projectId`
+   - `VITE_FIREBASE_APP_ID` ← `appId`
+4. **Authentication → Settings → Authorized domains:** add your Vercel domains
+   (`your-app.vercel.app` and any custom domain). `localhost` is there by default.
+
+These values are public client configuration, not secrets. Once user data is
+stored (saves, levels), protect it with Firestore/Storage security rules or
+server-side ID-token checks. The login screen alone is not access control.
+
+## Vercel setup
+
+1. Import the GitHub repository in Vercel.
+2. Set **Root Directory** to `web`. The framework (Vite), build command and
+   output directory are read from `web/vercel.json`.
+3. Under **Settings → Environment Variables**, add the four `VITE_FIREBASE_*`
+   variables for Production and Preview. Do not add `VITE_AUTH_DISABLED`.
+4. Deploy, then add the deployment domain to Firebase's authorized domains
+   (step 4 above).
+
+`vercel.json` sets `Cross-Origin-Opener-Policy: same-origin-allow-popups`,
+which Google popup sign-in needs, plus basic security headers and long-term
+caching for hashed assets.
+
+## Layout
+
+```
+web/
+  src/
+    main.ts            app entry: auth gate → game
+    auth/              AuthService interface, Firebase implementation, error messages
+    ui/                sign-in screen, play screen, DOM helper
+    engine/            DOM-free engine core (except game.ts, renderer.ts, input.ts)
+      states/          player states, one file per GDScript state
+  test/                Vitest: sensors, movement, and a bot run through the test level
+```

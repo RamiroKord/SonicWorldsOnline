@@ -1,0 +1,276 @@
+:root {
+  --bg: #0f1424;
+  --panel: #182038;
+  --panel-2: #212b4a;
+  --text: #e8ecf8;
+  --muted: #9aa6c7;
+  --accent: #ff7a45;
+  --accent-2: #ffa077;
+  --error: #ff6b81;
+  --radius: 12px;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--accent);
+  color: #1a0f0a;
+  font-weight: 600;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-2);
+}
+
+.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled) {
+  background: #2b385f;
+}
+
+.small {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.link {
+  background: none;
+  color: var(--accent-2);
+  padding: 0.25rem 0;
+  text-decoration: underline;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: var(--muted);
+}
+
+/* ---- auth ---- */
+
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  background: radial-gradient(circle at 30% 20%, #26315a 0, var(--bg) 60%);
+}
+
+.auth-card {
+  width: min(400px, 100%);
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.brand.small {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.tagline {
+  margin: -0.5rem 0 0;
+  color: var(--muted);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.tabs button {
+  background: none;
+  color: var(--muted);
+  padding: 0.5rem;
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.auth-form input {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #2f3a60;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.auth-form .link {
+  align-self: flex-start;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #2f3a60;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--error);
+}
+
+.dev-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #f5c66b;
+}
+
+/* ---- play ---- */
+
+.play-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.banner {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  background: #3b3216;
+  color: #f5d98b;
+  font-size: 0.9rem;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.game-canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+  border-radius: 4px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.4);
+}
+
+.help {
+  margin: 0 auto;
+  padding: 0 1rem;
+  max-width: 960px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stats {
+  margin: 0.75rem auto;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
