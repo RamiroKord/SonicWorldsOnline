@@ -23,8 +23,9 @@ The simulation runs at a fixed 60 Hz, like the original.
 **Not ported yet:** collision layers (needed for loops), Tails/Knuckles/Amy
 abilities, shields, water, super forms, partner AI, objects (rings, monitors,
 springs, enemies), gimmicks, audio, HUD, level loading from Godot scenes, and
-sprites. The character and terrain art is a procedural placeholder, so no
-Godot-project assets ship with the site.
+sprites. The bundled Sonic sprite sheet and Emerald Hill Zone parallax art come from
+the Godot project. Terrain and other gameplay objects remain procedural or
+placeholder art until they are independently ported.
 
 ## Local development
 
@@ -93,12 +94,12 @@ web/
   test/                Vitest: sensors, movement, and a bot run through the test level
 ```
 
-## Player skins (local art)
+## Player skins
 
-The player is drawn with placeholder art unless a skin is installed. A skin is
-a sprite sheet plus `manifest.json` in `public/skins/player/`. That folder is
-git-ignored, so the files stay on your machine and Vercel (which builds from
-git) never ships them. Note that `npm run build` *does* copy them into `dist/`.
+The bundled player is Sonic, using `public/skins/player/Sonic.png` and
+`public/skins/player/manifest.json`. Additional skins can be added under
+`public/skins/player/`; the player falls back to the procedural placeholder if
+no manifest loads successfully.
 
 ```json
 {

@@ -40,6 +40,37 @@ export interface Skin {
   animations: Partial<Record<Pose, Animation>>;
 }
 
+export interface EHZBackground {
+  sky: HTMLImageElement;
+  lake: HTMLImageElement;
+  hills: HTMLImageElement;
+  layers: readonly HTMLImageElement[];
+}
+
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+/** Loads the bundled Emerald Hill Zone parallax assets. */
+export async function loadEHZBackground(): Promise<EHZBackground | null> {
+  try {
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] as const;
+    const images = await Promise.all(letters.map((letter) => loadImage(`/art/ehz/EHZ_BG_${letter}.png`)));
+    return {
+      sky: images[0],
+      lake: images[1],
+      hills: images[2],
+      layers: images.slice(3),
+    };
+  } catch (e) {
+    console.warn('EHZ background assets failed to load; using fallback background.', e);
+    return null;
+  }
+}
+
 /** Index of the frame to show after `time` seconds of an animation. */
 export function frameIndex(anim: Animation, time: number): number {
   const n = anim.frames.length;

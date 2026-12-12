@@ -6,7 +6,7 @@ import { DEG } from './math';
 import type { Camera } from './camera';
 import type { Player } from './player';
 import { HITBOX } from './playerDefs';
-import { frameIndex, type Skin } from './sprites';
+import { frameIndex, loadEHZBackground, type EHZBackground, type Skin } from './sprites';
 import { Solid, type Terrain } from './terrain';
 
 export const VIEW_W = 320;
@@ -36,6 +36,8 @@ export class Renderer {
   showDebug = false;
   /** Optional player sprite skin; null draws the placeholder character. */
   skin: Skin | null = null;
+  private ehzBackground: EHZBackground | null = null;
+  private backgroundTime = 0;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -47,12 +49,14 @@ export class Renderer {
     if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
     this.ctx = ctx;
     ctx.imageSmoothingEnabled = false;
+    void loadEHZBackground().then((background) => (this.ehzBackground = background));
   }
 
   draw(cam: Camera, player: Player, delta: number): void {
     const ctx = this.ctx;
     const left = cam.left;
     const top = cam.top;
+    this.backgroundTime += delta;
 
     this.drawBackground(left, top);
     this.drawTerrain(left, top);
@@ -75,6 +79,10 @@ export class Renderer {
 
   private drawBackground(left: number, top: number): void {
     const ctx = this.ctx;
+    if (this.ehzBackground) {
+      this.drawEHZBackground(left);
+      return;
+    }
     const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
     sky.addColorStop(0, '#3a6fd8');
     sky.addColorStop(0.7, '#8fc1f0');
@@ -84,6 +92,40 @@ export class Renderer {
 
     this.hills(left * 0.15, top * 0.05, 150, 24, 0.011, '#9db8e8');
     this.hills(left * 0.35, top * 0.12, 175, 18, 0.023, '#6f9fd6');
+  }
+
+  private drawEHZBackground(left: number): void {
+    const ctx = this.ctx;
+    const bg = this.ehzBackground!;
+
+    ctx.fillStyle = '#78a8d8';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    this.drawParallaxRow(bg.sky, left * 0.01, 0, 512, 80);
+
+    const lakeFrame = Math.floor(this.backgroundTime * 5) % 4;
+    this.drawParallaxStrip(bg.lake, left * 0.01, lakeFrame * 48, 104, 512, 48);
+
+    this.drawParallaxRow(bg.hills, left * 0.25, 120, 512, 32);
+    this.drawParallaxRow(bg.layers[0], left * 0.30, 152, 16, 8);
+    this.drawParallaxRow(bg.layers[1], left * 0.325, 160, 16, 8);
+    this.drawParallaxRow(bg.layers[2], left * 0.35, 168, 16, 8);
+    this.drawParallaxRow(bg.layers[3], left * 0.40, 176, 16, 8);
+    this.drawParallaxRow(bg.layers[4], left * 0.45, 184, 16, 8);
+    this.drawParallaxRow(bg.layers[5], left * 0.50, 192, 16, 8);
+    this.drawParallaxRow(bg.layers[6], left * 0.55, 200, 16, 16);
+    this.drawParallaxRow(bg.layers[6], left * 0.60, 216, 16, 16);
+  }
+
+  private drawParallaxRow(image: CanvasImageSource, scroll: number, y: number, width: number, height: number): void {
+    const ctx = this.ctx;
+    let x = -((Math.floor(scroll) % width + width) % width);
+    for (; x < VIEW_W; x += width) ctx.drawImage(image, x, y, width, height);
+  }
+
+  private drawParallaxStrip(image: CanvasImageSource, scroll: number, sourceY: number, y: number, width: number, height: number): void {
+    const ctx = this.ctx;
+    let x = -((Math.floor(scroll) % width + width) % width);
+    for (; x < VIEW_W; x += width) ctx.drawImage(image, 0, sourceY, width, height, x, y, width, height);
   }
 
   private hills(scrollX: number, scrollY: number, base: number, amp: number, freq: number, color: string): void {
