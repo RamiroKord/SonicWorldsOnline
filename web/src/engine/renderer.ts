@@ -1,6 +1,6 @@
 // Canvas 2D renderer at the original 320×224 resolution, scaled up with
-// nearest-neighbour by CSS. All art is procedural placeholder art (no
-// assets from the Godot project), so the engine can be shown publicly.
+// nearest-neighbour by CSS. Terrain art is procedural; the background and
+// player skin are optional images (see sprites.ts).
 
 import { DEG } from './math';
 import type { Camera } from './camera';
@@ -12,6 +12,7 @@ import { Solid, type Terrain } from './terrain';
 export const VIEW_W = 320;
 export const VIEW_H = 224;
 const CHUNK = 256;
+const EDGE_SHADE = 6;
 
 type RGB = readonly [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -34,6 +35,9 @@ export class Renderer {
   private poseTime = 0;
   private lastPose = '';
   showDebug = false;
+  /** Size of the view in world pixels (the canvas resolution). Larger than 320×224 only when zoomed out in constructor mode. */
+  viewW = VIEW_W;
+  viewH = VIEW_H;
   /** Optional player sprite skin; null draws the placeholder character. */
   skin: Skin | null = null;
   private ehzBackground: EHZBackground | null = null;
@@ -43,13 +47,41 @@ export class Renderer {
     readonly canvas: HTMLCanvasElement,
     private readonly terrain: Terrain,
   ) {
-    canvas.width = VIEW_W;
-    canvas.height = VIEW_H;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D is not supported in this browser.');
     this.ctx = ctx;
-    ctx.imageSmoothingEnabled = false;
+    this.setViewSize(VIEW_W, VIEW_H);
     void loadEHZBackground().then((background) => (this.ehzBackground = background));
+  }
+
+  setViewSize(w: number, h: number): void {
+    this.viewW = w;
+    this.viewH = h;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.ctx.imageSmoothingEnabled = false; // reset by resizing
+  }
+
+  /** Forget cached terrain art over a pixel area, after the terrain changed there. */
+  invalidate(x0: number, y0: number, x1: number, y1: number): void {
+    // Edge shading reaches EDGE_SHADE pixels into neighbouring solid ground.
+    const c0 = Math.floor((x0 - EDGE_SHADE) / CHUNK);
+    const c1 = Math.floor((x1 + EDGE_SHADE) / CHUNK);
+    const r0 = Math.floor((y0 - EDGE_SHADE) / CHUNK);
+    const r1 = Math.floor((y1 + EDGE_SHADE) / CHUNK);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) this.chunks.delete(`${c},${r}`);
+  }
+
+  /** Constructor mode: plain sky and terrain only, so the editor overlay stays readable. */
+  drawEditorScene(left: number, top: number): void {
+    const ctx = this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#2a3b6b';
+    ctx.fillRect(0, 0, this.viewW, this.viewH);
+    // The level area itself is lighter than the outside.
+    ctx.fillStyle = '#5d86c9';
+    ctx.fillRect(-left, -top, this.terrain.width, this.terrain.height);
+    this.drawTerrain(left, top);
   }
 
   draw(cam: Camera, player: Player, delta: number): void {
@@ -83,12 +115,12 @@ export class Renderer {
       this.drawEHZBackground(left);
       return;
     }
-    const sky = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+    const sky = ctx.createLinearGradient(0, 0, 0, this.viewH);
     sky.addColorStop(0, '#3a6fd8');
     sky.addColorStop(0.7, '#8fc1f0');
     sky.addColorStop(1, '#cfe6f7');
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillRect(0, 0, this.viewW, this.viewH);
 
     this.hills(left * 0.15, top * 0.05, 150, 24, 0.011, '#9db8e8');
     this.hills(left * 0.35, top * 0.12, 175, 18, 0.023, '#6f9fd6');
@@ -99,7 +131,7 @@ export class Renderer {
     const bg = this.ehzBackground!;
 
     ctx.fillStyle = '#78a8d8';
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillRect(0, 0, this.viewW, this.viewH);
     this.drawParallaxRow(bg.sky, left * 0.01, 0, 512, 80);
 
     const lakeFrame = Math.floor(this.backgroundTime * 5) % 4;
@@ -119,26 +151,26 @@ export class Renderer {
   private drawParallaxRow(image: CanvasImageSource, scroll: number, y: number, width: number, height: number): void {
     const ctx = this.ctx;
     let x = -((Math.floor(scroll) % width + width) % width);
-    for (; x < VIEW_W; x += width) ctx.drawImage(image, x, y, width, height);
+    for (; x < this.viewW; x += width) ctx.drawImage(image, x, y, width, height);
   }
 
   private drawParallaxStrip(image: CanvasImageSource, scroll: number, sourceY: number, y: number, width: number, height: number): void {
     const ctx = this.ctx;
     let x = -((Math.floor(scroll) % width + width) % width);
-    for (; x < VIEW_W; x += width) ctx.drawImage(image, 0, sourceY, width, height, x, y, width, height);
+    for (; x < this.viewW; x += width) ctx.drawImage(image, 0, sourceY, width, height, x, y, width, height);
   }
 
   private hills(scrollX: number, scrollY: number, base: number, amp: number, freq: number, color: string): void {
     const ctx = this.ctx;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(0, VIEW_H);
-    for (let x = 0; x <= VIEW_W; x += 4) {
+    ctx.moveTo(0, this.viewH);
+    for (let x = 0; x <= this.viewW; x += 4) {
       const wx = x + scrollX;
       const y = base - scrollY * 0.2 - amp * (Math.sin(wx * freq) * 0.6 + Math.sin(wx * freq * 2.3 + 1.7) * 0.4);
       ctx.lineTo(x, Math.round(y));
     }
-    ctx.lineTo(VIEW_W, VIEW_H);
+    ctx.lineTo(this.viewW, this.viewH);
     ctx.closePath();
     ctx.fill();
   }
@@ -147,9 +179,9 @@ export class Renderer {
 
   private drawTerrain(left: number, top: number): void {
     const c0 = Math.floor(left / CHUNK);
-    const c1 = Math.floor((left + VIEW_W - 1) / CHUNK);
+    const c1 = Math.floor((left + this.viewW - 1) / CHUNK);
     const r0 = Math.floor(top / CHUNK);
-    const r1 = Math.floor((top + VIEW_H - 1) / CHUNK);
+    const r1 = Math.floor((top + this.viewH - 1) / CHUNK);
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         if (c < 0 || r < 0 || c * CHUNK >= this.terrain.width || r * CHUNK >= this.terrain.height) continue;
@@ -182,7 +214,7 @@ export class Renderer {
         if (v === Solid.TopOnly) {
           color = t.get(wx, wy - 1) === Solid.TopOnly ? PALETTE.plank : PALETTE.plankTop;
         } else {
-          const e = edgeDistance(t, wx, wy, 6);
+          const e = edgeDistance(t, wx, wy, EDGE_SHADE);
           if (e <= 2) color = PALETTE.edge1;
           else if (e <= 4) color = PALETTE.edge2;
           else if (e <= 6) color = PALETTE.edge3;

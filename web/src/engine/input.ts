@@ -68,7 +68,7 @@ export class InputSource {
   private key(e: KeyboardEvent, down: boolean): void {
     // Leave typing in form fields alone.
     const el = e.target as HTMLElement | null;
-    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return;
     const button = this.bindings[e.code];
     if (!button) return;
     e.preventDefault();

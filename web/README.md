@@ -27,6 +27,42 @@ sprites. The bundled Sonic sprite sheet and Emerald Hill Zone parallax art come 
 the Godot project. Terrain and other gameplay objects remain procedural or
 placeholder art until they are independently ported.
 
+## Constructor mode
+
+The **Constructor** tab (`#/build`) is a level editor. Levels are grids of
+16×16 tiles. Each cell holds part of a piece (block, half block, one-way
+platform, 45°/27°/14°/63° slopes, quarter pipes and rounded corners at 2, 4
+and 8 tiles) flipped on X and/or Y. The grid is rasterized into the same
+pixel terrain the physics uses, so built levels play exactly like the test
+zone. **▶ Test** (or T) plays the level from the start point. Press it again
+to go back to building.
+
+Editing: left click places the selected piece, and dragging paints (larger
+pieces tile edge to edge). Shift+drag fills a rectangle with a 1×1 piece.
+Right click erases a whole piece. Middle drag or Space+drag pans, the wheel
+zooms, and Ctrl+Z / Ctrl+Y undo and redo. The full key list is under the
+canvas.
+
+Levels autosave to this browser's `localStorage` (one level per account) and
+can be exported and imported as JSON files. There is no cloud saving yet.
+
+Level file (`worlds-online-level`, version 1):
+
+```json
+{
+  "format": "worlds-online-level", "version": 1, "name": "My Level",
+  "cols": 256, "rows": 48, "spawn": { "x": 64, "y": 684 },
+  "pieces": ["block", "half", "platform", "slope45", "..."],
+  "cells": [0, 11264, 256, 1024]
+}
+```
+
+`cells` is run-length encoded, row by row, as `[value, count, …]` pairs. A
+value is `0` for empty, otherwise `((piece + 1) << 8) | (part << 2) | flips`.
+`piece` indexes the file's own `pieces` table, so the catalog can grow
+without breaking old files. Piece ids must never be renamed. Imports are
+validated, with a size cap of 65,536 cells.
+
 ## Local development
 
 ```bash
@@ -88,10 +124,14 @@ web/
   src/
     main.ts            app entry: auth gate → game
     auth/              AuthService interface, Firebase implementation, error messages
-    ui/                sign-in screen, play screen, DOM helper
+    ui/                sign-in, play and constructor screens, shared header, DOM helper
     engine/            DOM-free engine core (except game.ts, renderer.ts, input.ts)
       states/          player states, one file per GDScript state
-  test/                Vitest: sensors, movement, and a bot run through the test level
+      tiles.ts         constructor pieces and cell encoding
+      tileMap.ts       tile levels: rasterizing, level file format
+      editor.ts        constructor edit operations with undo/redo
+      editorOverlay.ts grid, cursor ghost and start-point drawing
+  test/                Vitest: sensors, movement, a bot run through the test level, constructor
 ```
 
 ## Player skins

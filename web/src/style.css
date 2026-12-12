@@ -274,3 +274,147 @@ canvas:focus-visible {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* ---- navigation ---- */
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+}
+
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* ---- constructor ---- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
+  background: #141b30;
+  border-bottom: 1px solid #222c4c;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.toolbar.testing .tool-group:not(:first-child) {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.toolbar .status {
+  flex-basis: 100%;
+  min-height: 1.2em;
+}
+
+button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #1a0f0a;
+}
+
+.field {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #2f3a60;
+  background: var(--bg);
+  color: var(--text);
+}
+
+input.field {
+  width: 12rem;
+}
+
+.build-main {
+  display: flex;
+  align-items: flex-start;
+}
+
+.build-main .stage {
+  flex: 1;
+  min-width: 0;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  width: 15rem;
+  flex-shrink: 0;
+  margin: 1rem 0 1rem 1rem;
+  padding: 0.5rem;
+  background: var(--panel);
+  border-radius: var(--radius);
+  max-height: calc(100vh - 12rem);
+  overflow-y: auto;
+}
+
+.palette.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.piece-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.45rem 0.3rem;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.piece-btn:hover {
+  background: #2b385f;
+}
+
+.piece-btn[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  background: #2b385f;
+  color: var(--text);
+}
+
+.piece-preview {
+  image-rendering: pixelated;
+  display: block;
+  margin: auto 0;
+}
+
+@media (max-width: 800px) {
+  .build-main {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .palette {
+    width: auto;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    margin: 0 1rem 1rem;
+    max-height: none;
+  }
+}

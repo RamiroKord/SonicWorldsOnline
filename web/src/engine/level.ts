@@ -1,7 +1,7 @@
 // Test level built from shapes. It covers the barebones physics cases:
 // flat ground, slopes, rolling hills, a step wall, a low ceiling, a
 // half-pipe (wall running), one-way platforms, a quarter-pipe launch and a
-// bottomless pit. A level file format and editor come later.
+// bottomless pit. Player-made levels use the tile format in tileMap.ts.
 
 import { Solid, Terrain } from './terrain';
 
